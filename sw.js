@@ -104,6 +104,26 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(servePage(req, url));
     return;
   }
+  // Large circuits were split at upload time (GitHub blob API limit): rejoin the two parts on the fly
+  if (/\/(tracks\/(?:grobnik|borgloh)\/[^?#]+\.glb)$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      try {
+        const [a, b] = await Promise.all([
+          fetch(url.origin + url.pathname + ".part1"),
+          fetch(url.origin + url.pathname + ".part2"),
+        ]);
+        if (!a.ok || !b.ok) return fetch(req);
+        const [ab, bb] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]);
+        const merged = new Uint8Array(ab.byteLength + bb.byteLength);
+        merged.set(new Uint8Array(ab), 0);
+        merged.set(new Uint8Array(bb), ab.byteLength);
+        return new Response(merged, { headers: { "Content-Type": "model/gltf-binary", "Content-Length": String(merged.byteLength) } });
+      } catch {
+        return fetch(req);
+      }
+    })());
+    return;
+  }
   // Next's scripts and styles never change under the same name: the shell's copy, else the server
   if (url.pathname.startsWith(`${BASE}_next/static/`)) {
     event.respondWith(serveStatic(req));
