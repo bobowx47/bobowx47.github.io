@@ -11,4 +11,35 @@ function boot(){apply();setTimeout(apply,300);setTimeout(apply,1200);setTimeout(
 try{var mo=new MutationObserver(function(){apply();});mo.observe(document.body,{childList:true,characterData:true,subtree:true});setTimeout(function(){mo.disconnect();},60000);}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
+</script>
+<script>
+/* 首次交互解锁音频 + 打开比赛音乐（浏览器自动播放策略 + 老存档默认关闭） */
+(function(){
+  function unlock(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){var c=new AC();if(c.state==='suspended')c.resume();}
+    }catch(e){}
+    try{
+      var L=window.localStorage;
+      for(var i=0;i<L.length;i++){
+        var k=L.key(i);
+        if(!k)continue;
+        var v=L.getItem(k);
+        if(!v||v.charAt(0)!=='{')continue;
+        try{
+          var o=JSON.parse(v),changed=false;
+          if(o&&o.raceMusicOn===false){o.raceMusicOn=true;changed=true;}
+          if(o&&o.musicMuted===true){o.musicMuted=false;changed=true;}
+          if(o&&o.audio&&o.audio.muted===true){o.audio.muted=false;changed=true;}
+          if(changed)L.setItem(k,JSON.stringify(o));
+        }catch(e){}
+      }
+    }catch(e){}
+    window.removeEventListener('pointerdown',unlock,true);
+    window.removeEventListener('keydown',unlock,true);
+  }
+  window.addEventListener('pointerdown',unlock,true);
+  window.addEventListener('keydown',unlock,true);
+})();
 </script></body></html>
