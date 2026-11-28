@@ -42,4 +42,48 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('pointerdown',unlock,true);
   window.addEventListener('keydown',unlock,true);
 })();
+</script>
+<script>
+/* 多人联机中文引导：检测游戏内出现联机面板时，叠加一张傻瓜式操作卡 */
+(function(){
+  var GUIDE_KEY='lc_mp_guide_shown';
+  var shown=false;
+  try{shown=sessionStorage.getItem(GUIDE_KEY)==='1';}catch(e){}
+  var box=null;
+  function isMultiplayerUI(){
+    var b=document.body?document.body.innerText:'';
+    return /联机|多人|房间码|私人房间|加入好友|手动WebRTC|本地标签|Local tabs|Private room|Room code/.test(b);
+  }
+  function build(){
+    if(box||shown)return;
+    box=document.createElement('div');
+    box.setAttribute('style','position:fixed;z-index:99999;inset:0;background:rgba(8,12,22,.62);display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;');
+    box.innerHTML='<div style="max-width:520px;width:90%;background:#121a2b;color:#e8eef8;border:1px solid #2b3a55;border-radius:16px;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'+
+      '<div style="font-size:19px;font-weight:700;margin-bottom:6px;">多人联机 · 快速上手</div>'+
+      '<div style="font-size:13px;color:#9fb0c9;margin-bottom:16px;">两位玩家打开同一个网址即可同场竞速，选一种方式：</div>'+
+      '<div style="font-size:14px;line-height:1.75;">'+
+      '<div style="margin-bottom:12px;"><b style="color:#ffd166;">方式一 · 房间码（最简单）</b><br>'+
+      '房主点「开新房间 / Host room」，会显示 <b>6 位房间码</b>，把它发给朋友；<br>'+
+      '朋友点「加入好友的房间」，输入房间码即可进入同一场比赛。</div>'+
+      '<div style="margin-bottom:12px;"><b style="color:#7ee0c0;">方式二 · 同机多标签</b><br>'+
+      '同一台电脑开两个浏览器标签，都打开本网址，用「本地标签 / Local tabs」直连，最简单稳定。</div>'+
+      '<div style="margin-bottom:12px;"><b style="color:#9ec5ff;">方式三 · 手动直连（跨网络最稳）</b><br>'+
+      '房主「创建邀请」→ 复制令牌发给朋友；朋友粘贴令牌生成应答发回；房主粘贴应答即可连上，全程不经服务器。</div>'+
+      '<div style="color:#9fb0c9;font-size:12px;">若双方都连不上（对称 NAT），在「自定义 TURN 中继」填入你有账号的中继地址。大多数家庭网络无需此项。</div>'+
+      '</div>'+
+      '<div style="margin-top:18px;display:flex;gap:10px;align-items:center;">'+
+      '<button id="lc_mp_ok" style="flex:1;padding:11px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">知道了，开始联机</button>'+
+      '</div></div>';
+    document.body.appendChild(box);
+    box.querySelector('#lc_mp_ok').onclick=function(){
+      if(box&&box.parentNode)box.parentNode.removeChild(box);
+      box=null;shown=true;
+      try{sessionStorage.setItem(GUIDE_KEY,'1');}catch(e){}
+    };
+  }
+  function check(){if(!shown&&isMultiplayerUI())build();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(check,800);});
+  else setTimeout(check,800);
+  setInterval(check,4000);
+})();
 </script></body></html>
