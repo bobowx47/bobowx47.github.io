@@ -1,0 +1,1 @@
+const fs=require('fs');const a=fs.readFileSync(__dirname+'/tracks/grobnik/grobnik.glb.part1');const b=fs.readFileSync(__dirname+'/tracks/grobnik/grobnik.glb.part2');fs.writeFileSync(__dirname+'/tracks/grobnik/grobnik.glb',Buffer.concat([a,b]));console.log('merged tracks/grobnik/grobnik.glb');
