@@ -5,10 +5,10 @@ var M={"Free, open-source sim racing in your browser: 500 Hz physics, open-wheel
 var keys=Object.keys(M);
 function cv(t){if(!t||t.indexOf('<')>=0)return t;var s=t;for(var i=0;i<keys.length;i++){var k=keys[i];if(s.indexOf(k)>=0)s=s.split(k).join(M[k]);}return s;}
 function walk(n){if(!n)return;if(n.nodeType===3){var v=cv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return;}var c=n.firstChild;while(c){var nx=c.nextSibling;walk(c);c=nx;}}
-var done=0;
-function apply(){if(done>3)return;done++;walk(document.body);}
-function boot(){apply();setTimeout(apply,300);setTimeout(apply,1200);setTimeout(apply,3000);
-try{var mo=new MutationObserver(function(){apply();});mo.observe(document.body,{childList:true,characterData:true,subtree:true});setTimeout(function(){mo.disconnect();},6000);}catch(e){}}
+var done=0,lcStart=Date.now();
+function apply(){if(Date.now()-lcStart>60000)return;done++;walk(document.body);}
+function boot(){apply();setTimeout(apply,300);setTimeout(apply,1200);setTimeout(apply,3000);setTimeout(apply,6000);setTimeout(apply,10000);setTimeout(apply,15000);setTimeout(apply,20000);setTimeout(apply,30000);
+try{var mo=new MutationObserver(function(){apply();});mo.observe(document.body,{childList:true,characterData:true,subtree:true});setTimeout(function(){mo.disconnect();},60000);}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script></body></html>
